@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Портфолио</title>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      padding: 16px 14px 56px;
+      background: #070410;
+      color: #f4f0ff;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    #bg_fx {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .main-wrap {
+      max-width: 720px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 2;
+    }
+
+    .header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      margin-bottom: 16px;
+      background: #0f0a20;
+      border: 1px solid #2b1d54;
+      border-radius: 14px;
+    }
+
+    .site-name { font-size: 14px; font-weight: 700; color: #c084fc; }
+    .btn-group { display: flex; gap: 8px; }
+
+    button {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      color: #f4f0ff;
+      background: #171030;
+      border: 1px solid #38256b;
+      border-radius: 10px;
+      padding: 8px 12px;
+      cursor: pointer;
+    }
+    button:hover { border-color: #a855f7; }
+    button:active { transform: scale(0.97); }
+
+    .intro-card {
+      background: #0e091e;
+      border: 1px solid #2b1d54;
+      border-radius: 18px;
+      padding: 24px 18px 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 0 26px rgba(147, 51, 234, 0.16);
+      touch-action: pan-y;
+    }
+
+    .sub-hint { font-size: 12px; color: #9684c4; margin-bottom: 12px; }
+    .word-box { user-select: none; padding: 4px 0 10px; }
+
+    .text-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      min-height: 40px;
+    }
+
+    .text-row.big .sym {
+      font-size: clamp(38px, 9vw, 64px);
+      font-weight: 900;
+      color: #ede9fe;
+      text-shadow: 0 0 18px rgba(168, 85, 247, 0.65);
+    }
+
+    .text-row.small { margin-top: 4px; }
+    .text-row.small .sym {
+      font-size: clamp(21px, 5vw, 32px);
+      font-weight: 700;
+      color: #c4b5fd;
+    }
+
+    .sym {
+      display: inline-block;
+      will-change: transform;
+      cursor: grab;
+      padding: 0 1px;
+    }
+    .sym:active { cursor: grabbing; }
+    .sym.space { width: 0.34em; }
+    .sym.active-glow { color: #f0abfc; text-shadow: 0 0 14px #d946ef; }
+
+    .card {
+      background: #0e091e;
+      border: 1px solid #2b1d54;
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .card-top h2 { margin: 0; font-size: 17px; color: #ede9fe; }
+
+    .combo-badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #1a1136;
+      border: 1px solid #4c2f91;
+      color: #d8b4fe;
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .stat-box {
+      background: #090614;
+      border: 1px solid #231742;
+      border-radius: 12px;
+      padding: 10px;
+    }
+    .stat-box span { display: block; font-size: 11px; color: #8f7ec2; margin-bottom: 3px; }
+    .stat-box b { font-size: 17px; color: #fff; }
+
+    .progress-track {
+      height: 6px;
+      background: #090614;
+      border-radius: 99px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+    .progress-val {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #7e22ce, #e879f9);
+    }
+
+    .click-area {
+      position: relative;
+      height: 180px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: manipulation;
+    }
+
+    .orb-btn {
+      width: 136px;
+      height: 136px;
+      border-radius: 50%;
+      border: 2px solid #c084fc;
+      background: radial-gradient(circle at 32% 28%, #a855f7, #4c1d95 72%);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      box-shadow: 0 0 26px rgba(168, 85, 247, 0.55);
+      transition: transform 0.07s ease, box-shadow 0.1s ease;
+      user-select: none;
+    }
+    .orb-btn:active, .orb-btn.pushed {
+      transform: scale(0.91);
+      box-shadow: 0 0 38px rgba(232, 121, 249, 0.85);
+    }
+
+    .plus-text {
+      position: absolute;
+      pointer-events: none;
+      font-weight: 800;
+      font-size: 15px;
+      color: #f5d0fe;
+      text-shadow: 0 0 10px #c026d3;
+      animation: floatUp 0.65s ease-out forwards;
+    }
+
+    @keyframes floatUp {
+      from { opacity: 1; transform: translate(-50%, 0); }
+      to { opacity: 0; transform: translate(-50%, -62px); }
+    }
+
+    .shop-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 9px;
+    }
+
+    .shop-card {
+      background: #090614;
+      border: 1px solid #231742;
+      border-radius: 12px;
+      padding: 11px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 9px;
+    }
+    .shop-title { font-weight: 700; font-size: 14px; margin-bottom: 3px; }
+    .shop-desc { font-size: 12px; color: #9684c4; }
+    .shop-card button { width: 100%; }
+    .shop-card button:disabled { opacity: 0.4; cursor: default; }
+
+    .skill-list { display: flex; flex-wrap: wrap; gap: 8px; }
+    .skill {
+      background: #140e29;
+      border: 1px solid #2f2059;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      color: #ddd6fe;
+    }
+
+    @media (max-width: 500px) {
+      .stat-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="bg_fx"></canvas>
+
+  <div class="main-wrap">
+    <div class="header-bar">
+      <div class="site-name">портфолио</div>
+      <div class="btn-group">
+        <button onclick="doWave()" type="button">Волна</button>
+      </div>
+    </div>
+
+    <div class="intro-card" id="introCard">
+      <div class="sub-hint">Поводи пальцем или курсором по буквам или нажми на любую</div>
+      <div class="word-box">
+        <div class="text-row big" id="row1"></div>
+        <div class="text-row small" id="row2"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-top">
+        <h2>Кликер</h2>
+        <span class="combo-badge" id="comboBadge">x1.0</span>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat-box"><span>Очки</span><b id="pointsTxt">0</b></div>
+        <div class="stat-box"><span>За клик</span><b id="clickTxt">1</b></div>
+        <div class="stat-box"><span>В секунду</span><b id="secTxt">0</b></div>
+      </div>
+
+      <div class="progress-track">
+        <div class="progress-val" id="comboLine"></div>
+      </div>
+
+      <div class="click-area" id="clickArea">
+        <button class="orb-btn" id="orbBtn" type="button">ЖМИ</button>
+      </div>
+
+      <div class="shop-list" id="shopList"></div>
+
+      <div style="margin-top: 12px; text-align: right;">
+        <button onclick="resetGame()" type="button">Сбросить очки</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-top">
+        <h2>Что умею</h2>
+      </div>
+      <div class="skill-list">
+        <span class="skill">HTML CSS JS</span>
+        <span class="skill">Canvas</span>
+        <span class="skill">Telegram Mini Apps</span>
+        <span class="skill">Python</span>
+        <span class="skill">2D игры</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    var introCard = document.getElementById("introCard");
+    var letters = [];
+    var mouse = { x: -9999, y: -9999, down: false };
+
+    function buildText(el, text) {
+      for (var i = 0; i < text.length; i++) {
+        var ch = text[i];
+        var s = document.createElement("span");
+        s.className = "sym";
+        var space = ch === " ";
+        if (space) {
+          s.className += " space";
+          s.innerHTML = "&nbsp;";
+        } else {
+          s.textContent = ch;
+        }
+        el.appendChild(s);
+
+        var obj = { el: s, space: space, x: 0, y: 0, vx: 0, vy: 0, r: 0, vr: 0, sx: 0, sy: 0 };
+        if (!space) {
+          (function(item) {
+            item.el.onpointerdown = function(e) {
+              e.stopPropagation();
+              item.vy -= 250;
+              item.vx += (Math.random() - 0.5) * 260;
+              item.vr += (Math.random() > 0.5 ? 1 : -1) * 520;
+              item.el.classList.add("active-glow");
+              addSparks(e.clientX, e.clientY, 8);
+            };
+          })(obj);
+        }
+        letters.push(obj);
+      }
+    }
+
+    function calcPos() {
+      for (var i = 0; i < letters.length; i++) {
+        var box = letters[i].el.getBoundingClientRect();
+        letters[i].sx = box.left + box.width / 2 - letters[i].x;
+        letters[i].sy = box.top + box.height / 2 - letters[i].y;
+      }
+    }
+
+    buildText(document.getElementById("row1"), "Привет");
+    buildText(document.getElementById("row2"), "Это мой сайт портфолио");
+    setTimeout(calcPos, 30);
+
+    window.onresize = function() {
+      fitBg();
+      for (var i = 0; i < letters.length; i++) {
+        letters[i].x = letters[i].y = letters[i].vx = letters[i].vy = letters[i].r = letters[i].vr = 0;
+        letters[i].el.style.transform = "";
+      }
+      setTimeout(calcPos, 30);
+    };
+
+    introCard.onpointermove = function(e) { mouse.x = e.clientX; mouse.y = e.clientY; mouse.down = true; };
+    introCard.onpointerdown = function(e) { mouse.x = e.clientX; mouse.y = e.clientY; mouse.down = true; };
+    introCard.onpointerleave = function() { mouse.down = false; };
+    introCard.onpointercancel = function() { mouse.down = false; };
+
+    function doWave() {
+      calcPos();
+      for (var i = 0; i < letters.length; i++) {
+        var l = letters[i];
+        if (l.space) continue;
+        l.vy -= 190 + (i % 5) * 35;
+        l.vx += (Math.random() - 0.5) * 210;
+        l.vr += (Math.random() - 0.5) * 380;
+        l.el.classList.add("active-glow");
+      }
+    }
+
+    function resetChars() {
+      for (var i = 0; i < letters.length; i++) {
+        var l = letters[i];
+        l.x = l.y = l.vx = l.vy = l.r = l.vr = 0;
+        l.el.classList.remove("active-glow");
+        l.el.style.transform = "translate3d(0,0,0) rotate(0deg)";
+      }
+    }
+
+    var cvs = document.getElementById("bg_fx");
+    var ctx = cvs.getContext("2d");
+    var sparks = [];
+
+    function fitBg() {
+      cvs.width = window.innerWidth;
+      cvs.height = window.innerHeight;
+    }
+    fitBg();
+
+    function addSparks(x, y, n) {
+      for (var i = 0; i < n; i++) {
+        var ang = Math.random() * 6.283;
+        var spd = 60 + Math.random() * 140;
+        sparks.push({ x: x, y: y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 25, a: 1, sz: 2 + Math.random() * 2.5 });
+      }
+    }
+
+    var STORE = "portfolio_clicker_state";
+    var items = [
+      { id: "tap", name: "Сила клика", desc: "1 очко за нажатие", base: 15, k: 1.55 },
+      { id: "auto", name: "Автоклик", desc: "2 очка в секунду", base: 40, k: 1.6 },
+      { id: "boost", name: "Перегрузка", desc: "3 за клик и 4 в сек", base: 120, k: 1.7 }
+    ];
+
+    var st = JSON.parse(localStorage.getItem(STORE) || "null") || { score: 0, lvl: { tap: 0, auto: 0, boost: 0 } };
+    var combo = 0;
+    var comboSec = 0;
+
+    function save() {
+      localStorage.setItem(STORE, JSON.stringify(st));
+    }
+
+    function clickGain() {
+      return 1 + st.lvl.tap + st.lvl.boost * 3;
+    }
+
+    function autoGain() {
+      return st.lvl.auto * 2 + st.lvl.boost * 4;
+    }
+
+    function multVal() {
+      var m = 1 + combo * 0.08;
+      return m > 3 ? 3 : m;
+    }
+
+    function itemCost(it) {
+      return Math.round(it.base * Math.pow(it.k, st.lvl[it.id] || 0));
+    }
+
+    function numFmt(v) {
+      if (v >= 1000000) return (v / 1000000).toFixed(2) + "M";
+      if (v >= 1000) return (v / 1000).toFixed(1) + "K";
+      return "" + Math.floor(v);
+    }
+
+    function updateUi() {
+      document.getElementById("pointsTxt").textContent = numFmt(st.score);
+      document.getElementById("clickTxt").textContent = numFmt(Math.round(clickGain() * multVal()));
+      document.getElementById("secTxt").textContent = numFmt(autoGain());
+      document.getElementById("comboBadge").textContent = "x" + multVal().toFixed(1);
+
+      var list = document.getElementById("shopList");
+      list.innerHTML = "";
+      for (var i = 0; i < items.length; i++) {
+        (function(it) {
+          var lv = st.lvl[it.id] || 0;
+          var cost = itemCost(it);
+          var div = document.createElement("div");
+          div.className = "shop-card";
+          div.innerHTML =
+            '<div><div class="shop-title">' + it.name + ' ' + lv + '</div>' +
+            '<div class="shop-desc">' + it.desc + '</div></div>' +
+            '<button type="button"' + (st.score < cost ? ' disabled' : '') + '>Купить ' + numFmt(cost) + '</button>';
+          div.querySelector("button").onclick = function() {
+            if (st.score < cost) return;
+            st.score -= cost;
+            st.lvl[it.id] = lv + 1;
+            save();
+            updateUi();
+          };
+          list.appendChild(div);
+        })(items[i]);
+      }
+    }
+
+    var orb = document.getElementById("orbBtn");
+    var area = document.getElementById("clickArea");
+
+    orb.onpointerdown = function(e) {
+      e.preventDefault();
+      orb.classList.add("pushed");
+      combo++;
+      comboSec = 1.5;
+
+      var add = Math.max(1, Math.round(clickGain() * multVal()));
+      st.score += add;
+
+      var rect = area.getBoundingClientRect();
+      var p = document.createElement("div");
+      p.className = "plus-text";
+      p.textContent = numFmt(add);
+      p.style.left = (e.clientX ? e.clientX - rect.left : rect.width / 2) + "px";
+      p.style.top = (e.clientY ? e.clientY - rect.top : rect.height / 2) + "px";
+      area.appendChild(p);
+      setTimeout(function() { p.remove(); }, 650);
+
+      addSparks(e.clientX || rect.left + rect.width / 2, e.clientY || rect.top + rect.height / 2, 6);
+      save();
+      updateUi();
+    };
+
+    window.onpointerup = function() { orb.classList.remove("pushed"); };
+
+    function resetGame() {
+      st = { score: 0, lvl: { tap: 0, auto: 0, boost: 0 } };
+      combo = 0;
+      comboSec = 0;
+      save();
+      updateUi();
+    }
+
+    updateUi();
+
+    var carry = 0;
+    var dt = 0.016;
+
+    setInterval(function() {
+      for (var i = 0; i < letters.length; i++) {
+        var l = letters[i];
+        if (l.space) continue;
+
+        var ax = -140 * l.x - 13 * l.vx;
+        var ay = -140 * l.y - 13 * l.vy;
+
+        if (mouse.down) {
+          var dx = l.sx + l.x - mouse.x;
+          var dy = l.sy + l.y - mouse.y;
+          var dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist < 88 && dist > 0.01) {
+            var f = ((88 - dist) / 88) * 1400;
+            ax += (dx / dist) * f;
+            ay += (dy / dist) * f;
+            l.vr += (dx >= 0 ? 1 : -1) * (88 - dist) * 1.3;
+            l.el.classList.add("active-glow");
+          }
+        }
+
+        l.vx += ax * dt;
+        l.vy += ay * dt;
+        l.x += l.vx * dt;
+        l.y += l.vy * dt;
+
+        l.vr += (-115 * l.r - 11 * l.vr) * dt;
+        l.r += l.vr * dt;
+
+        l.el.style.transform = "translate3d(" + l.x.toFixed(1) + "px," + l.y.toFixed(1) + "px,0) rotate(" + l.r.toFixed(1) + "deg)";
+      }
+
+      var ps = autoGain();
+      if (ps > 0) {
+        carry += ps * dt;
+        if (carry >= 1) {
+          var whole = Math.floor(carry);
+          st.score += whole;
+          carry -= whole;
+          save();
+          updateUi();
+        }
+      }
+
+      if (comboSec > 0) {
+        comboSec -= dt;
+        if (comboSec <= 0) {
+          comboSec = 0;
+          if (combo > 0) {
+            combo = 0;
+            updateUi();
+          }
+        }
+        document.getElementById("comboLine").style.width = (comboSec / 1.5) * 100 + "%";
+      }
+
+      ctx.clearRect(0, 0, cvs.width, cvs.height);
+      for (var j = sparks.length - 1; j >= 0; j--) {
+        var sp = sparks[j];
+        sp.a -= 2.1 * dt;
+        if (sp.a <= 0) {
+          sparks.splice(j, 1);
+          continue;
+        }
+        sp.vy += 240 * dt;
+        sp.x += sp.vx * dt;
+        sp.y += sp.vy * dt;
+        ctx.globalAlpha = sp.a;
+        ctx.fillStyle = "#d946ef";
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y, sp.sz, 0, 6.283);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }, 16);
+  </script>
+</body>
+</html>
